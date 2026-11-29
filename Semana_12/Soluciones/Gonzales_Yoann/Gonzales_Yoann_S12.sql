@@ -23,7 +23,16 @@ WHERE estado= 'ACTIVO' OR stock >0;
 --mostrar Laptop, Tablet o Smartphone.
 SELECT idOferta,nombre,categoria,marca,precio,stock
 FROM PRODUCTO
-WHERE categoria IN ('Laptops','Tablets','Smartphones')
+WHERE categoria IN ('Laptops','Tablets','Smartphones');
+
+--Saber exactamente cuantas Laptops, Tablets, Smartphones hay
+SELECT
+    categoria,
+    COUNT(*) AS cantidad_modelos,
+    SUM(stock) AS total_unidades
+FROM PRODUCTO
+WHERE categoria IN ('Laptops', 'Tablets', 'Smartphones')
+GROUP BY categoria;
 
 --Reto 3: BETWEEN
 --Mostrar productos entre S/1500 y S/3000
@@ -150,6 +159,7 @@ SELECT
         WHEN stock = 0 THEN 'AGOTADO'
         WHEN stock BETWEEN 1 AND 10 THEN 'CRITICO'
         WHEN stock BETWEEN 11 AND 30 THEN 'ADECUADO'
+        ELSE 'SOBRESTOCK'
     END AS estadoStock
 FROM  PRODUCTO
 WHERE estado <> 'DESCONTINUADO';
@@ -158,5 +168,56 @@ WHERE estado <> 'DESCONTINUADO';
 SELECT TOP 20 *
 FROM dbo.vw_DecisionRoom
 ORDER BY ventas30dias DESC;
+
+--aprendizaje autonommo
+--Reto A
+--Encuentra los 15 productos ACTIVOS con stock entre 1 y 10, proveedor informado y mayor cantidad de ventas en los últimos 30 días.
+
+SELECT  TOP 15 idOferta,nombre,categoria,marca,proveedor,ciudad,stock,ventas30dias,precio,costo
+FROM PRODUCTO
+WHERE estado= 'ACTIVO'
+AND stock BETWEEN 1 AND 10
+AND proveedor IS NOT NULL
+ORDER BY ventas30dias DESC , stock ASC;
+
+--RETO b
+-- PRODUCTOS PREMIUN ACTIVOS CON STOCK > 30 Y VENTAS30DIAS BAJAS
+SELECT TOP 20 idOferta,nombre,categoria,marca,precio,costo,(precio - costo) AS margeUnitario, stock,ventas30dias,valorInventario,ciudad,segmentoPrecio
+FROM  vw_DecisionRoom
+WHERE segmentoPrecio= 'PREMIUM'
+AND stock > 30
+AND ventas30dias <=10
+ORDER BY valorInventario DESC , ventas30dias ASC;
+
+--RETO C
+--IDENTIFICAR REGISTROS CON PORVEEDOR NULL O RATING NULL
+SELECT
+    COUNT(*) AS totalRegistros,
+    SUM(CASE  WHEN  proveedor IS NULL OR rating IS NULL THEN  1 ELSE  0 END ) AS totalConAlgunNull,
+    SUM(CASE  WHEN proveedor IS NULL THEN  1 ELSE 0 END ) AS sinProveedor,
+    SUM(CASE  WHEN  rating IS NULL  THEN  1 ELSE  0 END ) AS sinRating
+FROM PRODUCTO;
+
+SELECT TOP 50  idOferta,nombre,categoria,marca,proveedor, rating,stock,ventas30dias,estado
+FROM PRODUCTO
+WHERE proveedor IS NULL
+OR rating IS NULL;
+
+--RETO D
+--TRES CONSULTAS INCORRECTAS
+--CONSULTA 01
+SELECT  idOferta,nombre,proveedor
+FROM PRODUCTO
+WHERE  proveedor = NULL;
+
+-- CONSULTA 02
+SELECT  idOferta,nombre,categoria,estado,stock
+FROM  PRODUCTO
+WHERE  categoria = 'laptops' OR categoria ='tablets'
+AND estado = ' ACTIVO' AND stock > 0;
+
+-- COSULTA 3
+SELECT  TOP  10 idOferta, nombre,ventas30dias
+FROM  PRODUCTO;
 
 
