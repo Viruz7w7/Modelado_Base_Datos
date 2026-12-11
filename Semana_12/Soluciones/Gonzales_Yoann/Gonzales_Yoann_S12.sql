@@ -216,8 +216,36 @@ FROM  PRODUCTO
 WHERE  categoria = 'laptops' OR categoria ='tablets'
 AND estado = ' ACTIVO' AND stock > 0;
 
--- COSULTA 3
+-- CONSULTA 3
 SELECT  TOP  10 idOferta, nombre,ventas30dias
 FROM  PRODUCTO;
 
+--RETO E
+SELECT nombre,ventas30dias,
+       CASE
+           WHEN ventas30dias = 0 THEN 'SIN VENTA'
+           WHEN ventas30dias BETWEEN 1 AND 10 THEN 'BAJA'
+            WHEN ventas30dias BETWEEN 11 AND 40 THEN 'MEDIO'
+            ELSE 'ALTA'
+        END AS rotacion
+FROM  PRODUCTO;
+
+--RETO F
+
+CREATE OR ALTER VIEW vw_AlertaReposicion
+AS
+SELECT idOferta, nombre, categoria, marca, stock, ventas30dias, proveedor
+FROM PRODUCTO
+WHERE estado = 'ACTIVO'
+  AND stock BETWEEN 1 AND 10
+  AND ventas30dias > 0;
+
+--RETO G
+SELECT TOP 5 nombre, categoria, precio, rating
+FROM PRODUCTO
+WHERE estado <> 'DESCONTINUADO'
+  AND stock > 0
+  AND rating IS NOT NULL
+  AND categoria IN ('Groceries','Kitchen Accessories','Sports Accessories')
+ORDER BY precio ASC;
 
